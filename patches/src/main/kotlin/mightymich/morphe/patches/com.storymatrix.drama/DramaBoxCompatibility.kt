@@ -1,4 +1,4 @@
-package mightymich.morphe.patches.com.storymatrix.drama
+package app.zee.patches.com.storymatrix.drama
 
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
@@ -11,6 +11,7 @@ object DramaBoxCompatibility {
         apkFileType = ApkFileType.APK,
         appIconColor = 0xE91E63,
         targets = listOf(
+            AppTarget(version = "7.4.1", isExperimental = true),
             AppTarget(version = "7.0.0"),
             AppTarget(version = "6.9.3", isExperimental = true),
             AppTarget(version = "6.4.0", isExperimental = true),
