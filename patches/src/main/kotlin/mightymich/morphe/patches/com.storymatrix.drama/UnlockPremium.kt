@@ -2,14 +2,14 @@ package app.zee.patches.com.storymatrix.drama
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.bytecodePatch
 
 /**
  * DramaBox Unlock Premium updated for 7.4.1 verified method descriptors.
  * Note: Server-side entitlement/DRM checks may still apply.
  */
 @Suppress("unused")
-val unlockPremiumPatch = patch(
+val unlockPremiumPatch = bytecodePatch(
     name = "Unlock Premium",
     description = "Forces DramaBox VIP and local section/chapter lock gates using verified 7.4.1 descriptors. Server-side DRM may still apply.",
     default = true,
