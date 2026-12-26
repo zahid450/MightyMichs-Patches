@@ -1,3 +1,10 @@
+## [1.25.1](https://github.com/zahid450/MightyMichs-Patches/compare/v1.25.0...v1.25.1) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* trigger release for DramaBox 7.4.1 ([5b9dfac](https://github.com/zahid450/MightyMichs-Patches/commit/5b9dfac70b1f556fbb9224ed9767ce8afa88b71f))
+* trigger release for DramaBox 7.4.1 ([5a24d9f](https://github.com/zahid450/MightyMichs-Patches/commit/5a24d9f3ee740ca4a8e1bbf9fec89cee2b9c1832))
+
 ## [1.25.0](https://github.com/mich111discord/MightyMichs-Patches/compare/v1.24.0...v1.25.0) (2026-12-24)
 
 ### 🐛 Bug Fixes

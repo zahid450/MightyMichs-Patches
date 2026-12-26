@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.25.0",
+  "version": "1.25.1",
   "patches": [
     {
       "name": "App icon",
@@ -3363,6 +3363,54 @@
     },
     {
       "name": "Unlock Premium",
+      "description": "Forces DramaBox VIP and local section/chapter lock gates using verified 7.4.1 descriptors. Server-side DRM may still apply.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.storymatrix.drama",
+          "name": "DramaBox",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#E91E63",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "7.4.1",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "7.0.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "6.9.3",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "6.4.0",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock Premium",
       "description": "Unlocks Mouse Jiggler Premium by forcing RevenueCat entitlement isActive gates. Soft-success on 1.0.94+ Flutter builds.",
       "default": true,
       "category": null,
@@ -3779,47 +3827,6 @@
               "version": "1.19.5",
               "versionCodes": null,
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Unlock Premium",
-      "description": "Forces DramaBox VIP checks and unlocks section/chapter lock flags so premium episodes do not freeze. Server-side DRM may still apply.",
-      "default": true,
-      "category": null,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.storymatrix.drama",
-          "name": "DramaBox",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#E91E63",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "7.0.0",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "6.9.3",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "6.4.0",
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": null,
               "description": null
             }
