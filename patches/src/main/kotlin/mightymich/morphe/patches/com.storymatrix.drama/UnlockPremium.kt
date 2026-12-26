@@ -1,48 +1,64 @@
-package mightymich.morphe.patches.com.storymatrix.drama
+package app.zee.patches.com.storymatrix.drama
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
-import com.android.tools.smali.dexlib2.AccessFlags
 
 /**
- * DramaBox Unlock Premium + section/chapter unlock.
- *
- * VIP-only forcing left locked episodes spinning: player waited on unlock status
- * (needPay / isLocked / UnlockStatus) that never flipped. This also clears those
- * local gates on Section / Chapter / UnlockStatus models.
+ * DramaBox Unlock Premium updated for 7.4.1 verified method descriptors.
+ * Note: Server-side entitlement/DRM checks may still apply.
  */
 @Suppress("unused")
 val unlockPremiumPatch = bytecodePatch(
     name = "Unlock Premium",
-    description = "Forces DramaBox VIP checks and unlocks section/chapter lock flags " +
-        "so premium episodes do not freeze. Server-side DRM may still apply.",
+    description = "Forces DramaBox VIP and local section/chapter lock gates using verified 7.4.1 descriptors. Server-side DRM may still apply.",
     default = true,
 ) {
     compatibleWith(DramaBoxCompatibility.DRAMABOX)
 
     execute {
-        var hits = 0
-        val returnTrue = """
+        val returnTrueZ = """
             const/4 v0, 0x1
             return v0
         """
-        val returnFalse = """
+        val returnFalseZ = """
             const/4 v0, 0x0
             return v0
         """
-        val returnZero = """
+        val returnZeroI = """
             const/4 v0, 0x0
             return v0
+        """
+        val returnBoxedFalse = """
+            sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+            return-object v0
+        """
+        val returnBoxedZero = """
+            const/4 v0, 0x0
+            invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+            move-result-object v0
+            return-object v0
+        """
+        val returnBoxedOne = """
+            const/4 v0, 0x1
+            invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+            move-result-object v0
+            return-object v0
         """
 
-        fun forceZ(cls: String, name: String, smali: String): Boolean {
+        fun patchMethod(
+            cls: String,
+            name: String,
+            returnType: String,
+            params: List<String> = emptyList(),
+            smali: String,
+        ): Boolean {
             return try {
                 Fingerprint(
                     definingClass = cls,
                     name = name,
-                    returnType = "Z",
-                    parameters = emptyList(),
+                    returnType = returnType,
+                    parameters = params,
                 ).method.addInstructions(0, smali)
                 true
             } catch (_: Exception) {
@@ -50,131 +66,73 @@ val unlockPremiumPatch = bytecodePatch(
             }
         }
 
-        fun forceI(cls: String, name: String, smali: String): Boolean {
-            return try {
-                Fingerprint(
-                    definingClass = cls,
-                    name = name,
-                    returnType = "I",
-                    parameters = emptyList(),
-                ).method.addInstructions(0, smali)
-                true
-            } catch (_: Exception) {
-                false
-            }
-        }
-
-        val vipTrue = listOf(
+        // --- Primitive Z methods (no params) ---
+        val trueZ = listOf(
             "Lcom/storymatrix/drama/api/login/UserInfo;" to "isVip",
             "Lcom/storymatrix/drama/api/login/LoginResult;" to "isVip",
             "Lcom/lib/data/Record;" to "isVipType",
-            "Lcom/lib/data/SubInfoList;" to "isVip",
-            "Lcom/storymatrix/drama/api/ad/config/SplashAdShowConfig;" to "isVIP",
         )
-        for ((cls, name) in vipTrue) {
-            if (forceZ(cls, name, returnTrue)) hits++
+        for ((cls, name) in trueZ) {
+            patchMethod(cls, name, "Z", smali = returnTrueZ)
         }
 
-        for (cls in listOf(
-            "Lcom/lib/data/Section;",
+        val falseZ = listOf(
+            "Lcom/lib/data/ChapterInfo;" to "getChargeChapter",
+            "Lcom/lib/data/ChapterVo;" to "getChargeChapter",
+        )
+        for ((cls, name) in falseZ) {
+            patchMethod(cls, name, "Z", smali = returnFalseZ)
+        }
+
+        // --- Parameterized Kotlin helper methods (7.4.1) ---
+        patchMethod(
+            cls = "Lcom/lib/data/ChapterListBeanKt;",
+            name = "isFree",
+            returnType = "Z",
+            params = listOf("Lcom/lib/data/ChapterBean;"),
+            smali = returnTrueZ,
+        )
+        patchMethod(
+            cls = "Lcom/lib/data/SectionKt;",
+            name = "needPay",
+            returnType = "Z",
+            params = listOf("Lcom/lib/data/Select;"),
+            smali = returnFalseZ,
+        )
+
+        // --- Primitive I methods ---
+        patchMethod("Lcom/lib/data/ChapterBean;", "isCharge", "I", smali = returnZeroI)
+        patchMethod("Lcom/lib/data/ChapterVo;", "isCharge", "I", smali = returnZeroI)
+        patchMethod("Lcom/lib/data/ChapterVo;", "getChapterType", "I", smali = returnZeroI)
+
+        // --- Boxed Boolean methods ---
+        patchMethod(
             "Lcom/lib/data/Chapter;",
-            "Lcom/lib/data/ChapterVo;",
-            "Lcom/lib/data/ChapterInfo;",
-            "Lcom/lib/data/ChapterBean;",
-            "Lcom/lib/data/UnlockStatus;",
-            "Lcom/lib/data/SectionUnlockStatus;",
-            "Lcom/lib/data/UnlockData;",
-        )) {
-            for (name in listOf("needPay", "isLocked", "isLock", "getIsLock", "isVipTheater")) {
-                if (forceZ(cls, name, returnFalse)) hits++
-            }
-            for (name in listOf("isFree", "isVip", "isVIP", "getIsVip", "canPlay", "isUnlock")) {
-                if (forceZ(cls, name, returnTrue)) hits++
-            }
-            for (name in listOf("getUnlockStatus", "unlockStatus", "getLockStatus", "lockStatus")) {
-                if (forceI(cls, name, returnZero)) hits++
-                if (forceZ(cls, name, returnFalse)) hits++
-            }
+            "getChargeChapter",
+            "Ljava/lang/Boolean;",
+            smali = returnBoxedFalse,
+        )
+
+        // --- Boxed Integer methods (1 = VIP/Free, 0 = not charged/not pay) ---
+        val boxedOne = listOf(
+            "Lcom/lib/data/SubInfoList;" to "isVip",
+            "Lcom/lib/data/ChapterList;" to "isVip",
+            "Lcom/lib/data/Section;" to "isFree",
+            "Lcom/lib/data/UnlockData;" to "isVipTheater",
+        )
+        for ((cls, name) in boxedOne) {
+            patchMethod(cls, name, "Ljava/lang/Integer;", smali = returnBoxedOne)
         }
 
-        val forceTrueNames = setOf(
-            "isVip", "isVIP", "isVipType", "getIsVip", "isVipEquity",
-            "isVipTheater", "isMemberShip", "isSubCoinVip", "isFree",
-            "canPlay", "isUnlock", "getIsUnlock",
+        val boxedZero = listOf(
+            "Lcom/lib/data/Chapter;" to "isCharge",
+            "Lcom/lib/data/Chapter;" to "isPay",
+            "Lcom/lib/data/Chapter;" to "getChapterType",
+            "Lcom/lib/data/ChapterInfo;" to "getChapterType",
+            "Lcom/lib/data/ChapterInfo;" to "getPayChapterNum",
         )
-        val forceFalseNames = setOf(
-            "needPay", "isLocked", "isLock", "getIsLock", "getNeedPay",
-        )
-        val forceZeroNames = setOf(
-            "getUnlockStatus", "unlockStatus", "getLockStatus", "lockStatus",
-        )
-
-        val markers = listOf(
-            ", isVip=", "SubInfoList(isVip=", "isVip()Z", "needPay",
-            "UnlockStatus", "SectionUnlockStatus", ", isFree=", "isLocked",
-        )
-        val seen = mutableSetOf<String>()
-        for (marker in markers) {
-            val defs = try {
-                classDefByStrings(marker)
-            } catch (_: Exception) {
-                emptyList()
-            }
-            for (def in defs) {
-                if (!seen.add(def.type)) continue
-                val t = def.type
-                if (t.startsWith("Landroid") || t.startsWith("Landroidx") ||
-                    t.startsWith("Lcom/google") || t.startsWith("Lcom/facebook") ||
-                    t.startsWith("Lkotlin") || t.startsWith("Ljava") ||
-                    t.startsWith("Lcom/sobot") || t.startsWith("Lcom/bytedance")
-                ) {
-                    continue
-                }
-                if (AccessFlags.INTERFACE.isSet(def.accessFlags)) continue
-
-                val clazz = try {
-                    mutableClassDefBy(def)
-                } catch (_: Exception) {
-                    continue
-                }
-                for (method in clazz.methods) {
-                    if (method.parameterTypes.isNotEmpty()) continue
-                    if (AccessFlags.ABSTRACT.isSet(method.accessFlags)) continue
-                    if (AccessFlags.NATIVE.isSet(method.accessFlags)) continue
-                    val name = method.name
-                    try {
-                        when {
-                            name in forceTrueNames && method.returnType == "Z" -> {
-                                method.addInstructions(0, returnTrue)
-                                hits++
-                            }
-                            name in forceTrueNames && method.returnType == "Ljava/lang/Boolean;" -> {
-                                method.addInstructions(
-                                    0,
-                                    """
-                                        sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
-                                        return-object v0
-                                    """,
-                                )
-                                hits++
-                            }
-                            name in forceFalseNames && method.returnType == "Z" -> {
-                                method.addInstructions(0, returnFalse)
-                                hits++
-                            }
-                            name in forceZeroNames && method.returnType == "I" -> {
-                                method.addInstructions(0, returnZero)
-                                hits++
-                            }
-                            name in forceZeroNames && method.returnType == "Z" -> {
-                                method.addInstructions(0, returnFalse)
-                                hits++
-                            }
-                        }
-                    } catch (_: Exception) {
-                    }
-                }
-            }
+        for ((cls, name) in boxedZero) {
+            patchMethod(cls, name, "Ljava/lang/Integer;", smali = returnBoxedZero)
         }
     }
 }
