@@ -42,7 +42,7 @@ Or
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.25.1](https://github.com/zahid450/MightyMichs-Patches/releases/tag/v1.25.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;103 patches total
+> **[v1.25.2](https://github.com/zahid450/MightyMichs-Patches/releases/tag/v1.25.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;103 patches total
 <details open>
 <summary>📦 WhatsApp&nbsp;&nbsp;•&nbsp;&nbsp;20 patches</summary>
 <br>
@@ -388,8 +388,8 @@ Or
 
 **🎯 Supported versions:**
 
-| 🧪&nbsp;7.4.1 | 7.0.0 | 🧪&nbsp;6.9.3 | 🧪&nbsp;6.4.0 |
-| :---: | :---: | :---: | :---: |
+| 7.4.1 |
+| :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|

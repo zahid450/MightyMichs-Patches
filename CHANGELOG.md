@@ -1,3 +1,9 @@
+## [1.25.2](https://github.com/zahid450/MightyMichs-Patches/compare/v1.25.1...v1.25.2) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* set DramaBox 7.4.1 as the only recommended version ([cc92dca](https://github.com/zahid450/MightyMichs-Patches/commit/cc92dcab60091a2c0d8dced231d6194b70e3f4de))
+
 ## [1.25.1](https://github.com/zahid450/MightyMichs-Patches/compare/v1.25.0...v1.25.1) (2026-12-26)
 
 ### 🐛 Bug Fixes
